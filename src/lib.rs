@@ -852,10 +852,7 @@ impl OptGroup {
             ..
         } = (*self).clone();
 
-        match (
-            short_name.chars().count(),
-            long_name.chars().count(),
-        ) {
+        match (short_name.chars().count(), long_name.chars().count()) {
             (0, 0) => panic!("this long-format option was given no name"),
             (0, _) => Opt {
                 name: Long(long_name),
