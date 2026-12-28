@@ -1319,3 +1319,18 @@ fn test_opt_strs_pos() {
         ]
     );
 }
+
+#[test]
+fn test_non_ascii_short_option() {
+    let mut opts = Options::new();
+    opts.optflag("é", "e-acute", "Description");
+    opts.optopt("ü", "", "Description", "VAL");
+
+    let matches = opts.parse(&["-é", "-üfoo"]).unwrap();
+    assert!(matches.opt_present("é"));
+    assert!(matches.opt_present("e-acute"));
+    assert_eq!(matches.opt_str("ü"), Some("foo".to_string()));
+
+    // Usage formatting must not panic on a multi-byte short name.
+    assert!(opts.usage("Usage: prog").contains("-é, --e-acute"));
+}

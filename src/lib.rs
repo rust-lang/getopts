@@ -633,25 +633,20 @@ impl Options {
             let mut row = "    ".to_string();
 
             // short option
-            match short_name.width() {
-                0 => {
-                    if any_short {
-                        row.push_str("    ");
-                    }
+            if short_name.is_empty() {
+                if any_short {
+                    row.push_str("    ");
                 }
-                1 => {
-                    row.push('-');
-                    row.push_str(&short_name);
-                    if long_name.width() > 0 {
-                        row.push_str(", ");
-                    } else {
-                        // Only a single space here, so that any
-                        // argument is printed in the correct spot.
-                        row.push(' ');
-                    }
+            } else {
+                row.push('-');
+                row.push_str(&short_name);
+                if long_name.width() > 0 {
+                    row.push_str(", ");
+                } else {
+                    // Only a single space here, so that any
+                    // argument is printed in the correct spot.
+                    row.push(' ');
                 }
-                // FIXME: refer issue #7.
-                _ => panic!("the short name should only be 1 ascii char long"),
             }
 
             // long option
@@ -695,13 +690,13 @@ impl Options {
 }
 
 fn validate_names(short_name: &str, long_name: &str) {
-    let len = short_name.len();
+    let len = short_name.chars().count();
     assert!(
         len == 1 || len == 0,
         "the short_name (first argument) should be a single character, \
          or an empty string for none"
     );
-    let len = long_name.len();
+    let len = long_name.chars().count();
     assert!(
         len == 0 || len > 1,
         "the long_name (second argument) should be longer than a single \
@@ -830,10 +825,10 @@ pub type Result = result::Result<Matches, Fail>;
 
 impl Name {
     fn from_str(nm: &str) -> Name {
-        if nm.len() == 1 {
-            Short(nm.as_bytes()[0] as char)
-        } else {
-            Long(nm.to_string())
+        let mut chars = nm.chars();
+        match (chars.next(), chars.next()) {
+            (Some(ch), None) => Short(ch),
+            _ => Long(nm.to_string()),
         }
     }
 
@@ -857,7 +852,7 @@ impl OptGroup {
             ..
         } = (*self).clone();
 
-        match (short_name.len(), long_name.len()) {
+        match (short_name.chars().count(), long_name.chars().count()) {
             (0, 0) => panic!("this long-format option was given no name"),
             (0, _) => Opt {
                 name: Long(long_name),
@@ -866,7 +861,7 @@ impl OptGroup {
                 aliases: Vec::new(),
             },
             (1, 0) => Opt {
-                name: Short(short_name.as_bytes()[0] as char),
+                name: Short(short_name.chars().next().unwrap()),
                 hasarg,
                 occur,
                 aliases: Vec::new(),
@@ -876,7 +871,7 @@ impl OptGroup {
                 hasarg,
                 occur,
                 aliases: vec![Opt {
-                    name: Short(short_name.as_bytes()[0] as char),
+                    name: Short(short_name.chars().next().unwrap()),
                     hasarg: hasarg,
                     occur: occur,
                     aliases: Vec::new(),
