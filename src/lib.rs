@@ -934,6 +934,8 @@ impl Matches {
     }
 
     /// Returns true if any of several options were matched.
+    ///
+    /// Undefined option names are ignored.
     pub fn opts_present(&self, names: &[String]) -> bool {
         names
             .iter()
@@ -946,11 +948,12 @@ impl Matches {
     /// Returns true if any of several options were matched.
     ///
     /// Similar to `opts_present` but accepts any argument that can be converted
-    /// into an iterator over string references.
+    /// into an iterator over string references. Unlike `opts_present`, it does
+    /// not ignore undefined option names.
     ///
     /// # Panics
     ///
-    /// This function might panic if some option name is not defined.
+    /// Panics if an undefined option name is reached before a matched option.
     ///
     /// # Example
     ///
@@ -978,7 +981,14 @@ impl Matches {
             .any(|nm| !self.opt_vals(nm.as_ref()).is_empty())
     }
 
-    /// Returns the string argument supplied to one of several matching options or `None`.
+    /// Returns the first string argument found among several options or `None`.
+    ///
+    /// Options are checked in `names` order, using the first occurrence of
+    /// each option. Options without a string argument are skipped.
+    ///
+    /// # Panics
+    ///
+    /// Panics if an undefined option name is reached before returning a value.
     pub fn opts_str(&self, names: &[String]) -> Option<String> {
         names
             .iter()
@@ -989,15 +999,16 @@ impl Matches {
             .next()
     }
 
-    /// Returns the string argument supplied to the first matching option of
-    /// several options or `None`.
+    /// Returns the first string argument found among several options or `None`.
     ///
     /// Similar to `opts_str` but accepts any argument that can be converted
-    /// into an iterator over string references.
+    /// into an iterator over string references. Options are checked in the
+    /// supplied order, using the first occurrence of each option.
+    /// Options without a string argument are skipped.
     ///
     /// # Panics
     ///
-    /// This function might panic if some option name is not defined.
+    /// Panics if an undefined option name is reached before returning a value.
     ///
     /// # Example
     ///
